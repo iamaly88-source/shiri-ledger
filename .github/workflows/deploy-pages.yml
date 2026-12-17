@@ -1,0 +1,54 @@
+name: Deploy Shiri Ledger to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out backup repository
+        uses: actions/checkout@v4
+
+      - name: Restore versioned source bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/shiri-source
+          base64 --decode source/shiri-ledger-v1.0.0.bundle.b64 > /tmp/shiri-ledger.bundle
+          git clone --quiet --branch main /tmp/shiri-ledger.bundle /tmp/shiri-source/repo
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepare website files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp /tmp/shiri-source/repo/index.html /tmp/shiri-source/repo/styles.css /tmp/shiri-source/repo/app.js /tmp/shiri-source/repo/manifest.webmanifest /tmp/shiri-source/repo/service-worker.js _site/
+          cp -R /tmp/shiri-source/repo/icons _site/icons
+          touch _site/.nojekyll
+
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Publish website
+        id: deployment
+        uses: actions/deploy-pages@v4
