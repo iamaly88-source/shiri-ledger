@@ -24,12 +24,17 @@ jobs:
       - name: Check out backup repository
         uses: actions/checkout@v4
 
-      - name: Restore versioned source bundle
+      - name: Restore and verify versioned source bundle
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p /tmp/shiri-source
-          base64 --decode source/shiri-ledger-v1.0.0.bundle.b64 > /tmp/shiri-ledger.bundle
+          cat source/shiri-ledger-v1.0.0.bundle.part1 \
+              source/shiri-ledger-v1.0.0.bundle.part2 \
+              source/shiri-ledger-v1.0.0.bundle.part3 \
+              source/shiri-ledger-v1.0.0.bundle.part4 \
+            | base64 --decode > /tmp/shiri-ledger.bundle
+          git bundle verify /tmp/shiri-ledger.bundle
           git clone --quiet --branch main /tmp/shiri-ledger.bundle /tmp/shiri-source/repo
 
       - name: Configure GitHub Pages
