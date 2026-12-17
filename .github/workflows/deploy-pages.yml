@@ -29,11 +29,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/shiri-source
-          cat source/shiri-ledger-v1.0.0.bundle.part1 \
+          cat source/shiri-ledger-v1.0.0.bundle.part1a \
+              source/shiri-ledger-v1.0.0.bundle.part1b \
+              source/shiri-ledger-v1.0.0.bundle.part1c \
               source/shiri-ledger-v1.0.0.bundle.part2 \
               source/shiri-ledger-v1.0.0.bundle.part3 \
               source/shiri-ledger-v1.0.0.bundle.part4 \
             | base64 --decode > /tmp/shiri-ledger.bundle
+          echo "b3dddbf07e6926b206758b4e526b5c26ea549a88ac9477ffbaafd717b574cda7  /tmp/shiri-ledger.bundle" | sha256sum --check
           git bundle verify /tmp/shiri-ledger.bundle
           git clone --quiet --branch main /tmp/shiri-ledger.bundle /tmp/shiri-source/repo
 
