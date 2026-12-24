@@ -303,7 +303,7 @@
       const used=state.records.filter(r=>r.type===type&&r.category===name).length;
       const words=keywordMap[name]||[];
       const keywordText=words.length?`語音辨識詞：${escapeHtml(words.join('、'))}`:'尚未設定語音辨識詞';
-      return `<div class="category-manager-row"><div class="category-info"><span class="category-chip">${escapeHtml(name)}</span><small>${used} 筆記錄　·　${keywordText}</small></div><div class="category-actions"><button class="mini-action" type="button" data-category-keywords="${i}">辨識詞</button><button class="mini-action" type="button" data-category-edit="${i}">修改</button><button class="mini-action delete" type="button" data-category-delete="${i}">刪除</button></div></div>`;
+      return `<div class="category-manager-row" data-category-name="${escapeHtml(name)}"><button class="category-drag-handle" type="button" aria-label="拖曳排序 ${escapeHtml(name)}" title="按住拖曳排序">⠿</button><div class="category-info"><span class="category-chip">${escapeHtml(name)}</span><small>${used} 筆記錄　·　${keywordText}</small></div><div class="category-actions"><button class="mini-action" type="button" data-category-keywords="${i}">辨識詞</button><button class="mini-action" type="button" data-category-edit="${i}">修改</button><button class="mini-action delete" type="button" data-category-delete="${i}">刪除</button></div></div>`;
     }).join('')||'<p class="empty-state">目前沒有類別，請新增第一個類別。</p>';
   }
   function addCategory(event){
@@ -523,6 +523,64 @@
     if(edit)editCategory(Number(edit.dataset.categoryEdit));
     if(del)deleteCategory(Number(del.dataset.categoryDelete));
     if(keywords)editCategoryKeywords(Number(keywords.dataset.categoryKeywords));
+  });
+  let categoryDragState = null;
+  const categoryList = $('categoryManagerList');
+  categoryList.addEventListener('pointerdown', e => {
+    const handle = e.target.closest('.category-drag-handle');
+    if (!handle || (e.button !== 0 && e.pointerType === 'mouse')) return;
+    const row = handle.closest('.category-manager-row');
+    if (!row) return;
+    e.preventDefault();
+    categoryDragState = { row, type: $('manageCategoryType').value, pointerId: e.pointerId, x: e.clientX, y: e.clientY, moved: false, target: null };
+    row.classList.add('is-dragging');
+  });
+  document.addEventListener('pointermove', e => {
+    const drag = categoryDragState;
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+    drag.moved = true;
+    e.preventDefault();
+    const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('.category-manager-row');
+    if (!target || target === drag.row || !categoryList.contains(target)) return;
+    if (drag.target && drag.target !== target) drag.target.classList.remove('is-drop-target');
+    drag.target = target;
+    target.classList.add('is-drop-target');
+    const rect = target.getBoundingClientRect();
+    const insertAfter = e.clientY > rect.top + rect.height / 2;
+    if (insertAfter) {
+      if (target.nextElementSibling !== drag.row) categoryList.insertBefore(drag.row, target.nextElementSibling);
+    } else if (target !== drag.row.nextElementSibling) {
+      categoryList.insertBefore(drag.row, target);
+    }
+  }, { passive: false });
+  function finishCategoryDrag(e) {
+    const drag = categoryDragState;
+    if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
+    categoryDragState = null;
+    categoryList.querySelectorAll('.is-dragging,.is-drop-target').forEach(el => el.classList.remove('is-dragging','is-drop-target'));
+    if (!drag.moved) return;
+    const order = [...categoryList.querySelectorAll('.category-manager-row')].map(row => row.dataset.categoryName);
+    const previous = state.categories[drag.type] || [];
+    if (order.length !== previous.length || order.some(name => !previous.includes(name))) {
+      renderCategoryManager();
+      return;
+    }
+    state.categories[drag.type] = order;
+    if (persist()) {
+      renderCategoryManager();
+      renderCategoryOptions();
+      renderAll();
+      showToast('類別排序已儲存，新增記帳時會依此順序顯示。');
+    } else {
+      renderCategoryManager();
+    }
+  }
+  document.addEventListener('pointerup', finishCategoryDrag);
+  document.addEventListener('pointercancel', () => {
+    if (!categoryDragState) return;
+    categoryDragState = null;
+    renderCategoryManager();
   });
   document.addEventListener('click',e=>{const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');if(edit){const r=state.records.find(x=>x.id===edit.dataset.edit);if(r)openModal(r.type,r);}if(del)deleteRecord(del.dataset.delete);});
   ['searchKeyword','filterType','filterCategory','filterStart','filterEnd'].forEach(id=>$(id).addEventListener(id==='searchKeyword'?'input':'change',renderRecords));
