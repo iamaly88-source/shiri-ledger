@@ -48,6 +48,20 @@ jobs:
           test -f /tmp/shiri-release/shiri-ledger-pwa/index.html
           test -f /tmp/shiri-release/shiri-ledger-pwa/app.js
 
+      - name: Inspect category UI for ordering enhancement
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('/tmp/shiri-release/shiri-ledger-pwa/app.js')
+          s=p.read_text()
+          print('APP_BYTES',len(s))
+          for m in re.finditer(r'category|類別|分類',s,re.I):
+              a=max(0,m.start()-240); b=min(len(s),m.end()+420)
+              print('--- MATCH ---')
+              print(s[a:b].replace('\\n',' ')[:700])
+          PY
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
