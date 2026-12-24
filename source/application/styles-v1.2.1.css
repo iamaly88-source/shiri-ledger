@@ -35,3 +35,11 @@
 
 /* v1.2.1: improve touch target reliability on mobile navigation */
 .mobile-nav-item{min-height:44px;touch-action:manipulation}
+
+/* v1.2.2: touch-friendly drag sorting for category management */
+.category-manager-row{position:relative;transition:background .12s,border-color .12s,box-shadow .12s}
+.category-drag-handle{flex:0 0 30px;width:30px;height:36px;border:1px solid #e4e8df;border-radius:8px;background:#fffefa;color:#718578;font-size:20px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center}
+.category-drag-handle:active{cursor:grabbing;background:#e9f0e8}
+.category-manager-row.is-dragging{opacity:.58;border-color:#7d9b84;background:#edf3eb;box-shadow:0 5px 15px rgba(43,68,49,.12)}
+.category-manager-row.is-drop-target{border-color:#86a58b;box-shadow:inset 0 0 0 1px #86a58b}
+@media(max-width:560px){.category-drag-handle{width:38px;height:42px;flex-basis:38px;font-size:23px}.category-manager-row{gap:7px}}
