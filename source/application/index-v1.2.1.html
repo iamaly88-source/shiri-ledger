@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f4ed">
+  <meta name="description" content="拾日帳本 — 輕鬆記錄收支、累積存款目標，資料只保存在自己的裝置。">
+  <title>拾日帳本｜把每一筆，都記得剛剛好</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css?v=1.2.1">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="拾日帳本首頁" data-nav="home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" role="img"><rect x="7" y="5" width="26" height="30" rx="5"/><path d="M13 13h14M13 19h14M13 25h9"/><path d="M11 5v30"/></svg>
+        </span>
+        <span><strong>拾日帳本</strong><small>把每一筆，都記得剛剛好</small></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="local-status"><i></i> 僅儲存在本機</span>
+        <button class="button button-primary top-add" id="openAddTop" type="button"><span aria-hidden="true">＋</span> 新增記錄</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="主要導覽">
+        <div class="side-label">我的帳本</div>
+        <button class="nav-item active" data-nav="home" type="button"><span class="nav-icon">⌂</span>收支總覽</button>
+        <button class="nav-item" data-nav="records" type="button"><span class="nav-icon">▤</span>帳本明細</button>
+        <button class="nav-item" data-nav="analysis" type="button"><span class="nav-icon">▥</span>統計分析</button>
+        <div class="side-divider"></div>
+        <div class="side-label">帳本管理</div>
+        <button class="nav-item" data-nav="settings" type="button"><span class="nav-icon">⚙</span>類別與帳本設定</button>
+        <div class="sidebar-note">
+          <span class="note-pin">✦</span>
+          <strong>每天一點點，</strong>
+          <p>讓財務更清楚，讓生活更安心。</p>
+        </div>
+        <div class="side-foot">私人帳本 · 本機資料</div>
+      </aside>
+
+      <main class="main-content">
+        <section class="page active" id="page-home" aria-labelledby="homeTitle">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">YOUR MONEY JOURNAL</div>
+              <h1 id="homeTitle">收支總覽</h1>
+              <p class="page-subtitle" id="todayText">好好記錄，就是照顧未來的自己。</p>
+            </div>
+            <label class="month-picker-label">查看月份
+              <input type="month" id="dashboardMonth" class="month-picker">
+            </label>
+          </div>
+
+          <div class="summary-grid">
+            <article class="summary-card income-card">
+              <div class="summary-top"><span>本月收入</span><span class="summary-icon">↗</span></div>
+              <strong id="homeIncome">NT$ 0</strong><small>本月累計收入</small>
+            </article>
+            <article class="summary-card expense-card">
+              <div class="summary-top"><span>本月支出</span><span class="summary-icon">↘</span></div>
+              <strong id="homeExpense">NT$ 0</strong><small>本月累計支出</small>
+            </article>
+            <article class="summary-card balance-card">
+              <div class="summary-top"><span>本月結餘</span><span class="summary-icon">＝</span></div>
+              <strong id="homeBalance">NT$ 0</strong><small>收入 − 支出</small>
+            </article>
+            <article class="summary-card savings-card">
+              <div class="summary-top"><span>累計存款</span><span class="summary-icon">✧</span></div>
+              <strong id="homeSavings">NT$ 0</strong><small>歷月結餘自動累計</small>
+            </article>
+          </div>
+
+          <div class="home-grid">
+            <section class="panel goal-panel">
+              <div class="panel-heading">
+                <div><span class="section-kicker">MY SAVINGS PLAN</span><h2>我的存款目標</h2></div>
+                <button class="text-button" data-nav="settings" type="button">調整目標 ↗</button>
+              </div>
+              <div class="goal-number-row"><span>目前累積</span><strong id="goalCurrent">NT$ 0</strong></div>
+              <div class="goal-track"><div id="goalProgress" class="goal-fill" style="width:0%"></div></div>
+              <div class="goal-footer"><span id="goalPercent">尚未設定目標</span><span id="goalTarget">目標：尚未設定</span></div>
+              <p class="goal-hint" id="goalHint">設定一個想達成的金額，讓每月結餘成為前進的力量。</p>
+            </section>
+            <section class="panel quick-panel">
+              <div class="panel-heading"><div><span class="section-kicker">QUICK ACTION</span><h2>快速記一筆</h2></div><span class="little-spark">✦</span></div>
+              <p>不用等到月底，現在就把收支記下來。</p>
+              <div class="quick-actions">
+                <button class="quick-button quick-income" id="quickIncome" type="button"><span>＋</span>記錄收入</button>
+                <button class="quick-button quick-expense" id="quickExpense" type="button"><span>－</span>記錄支出</button>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel recent-panel">
+            <div class="panel-heading"><div><span class="section-kicker">LATEST ENTRIES</span><h2>最近的記錄</h2></div><button class="text-button" data-nav="records" type="button">查看全部記錄 →</button></div>
+            <div id="recentRecords" class="recent-list"><div class="empty-state">還沒有記錄，新增第一筆收支吧！</div></div>
+          </section>
+        </section>
+
+        <section class="page" id="page-records" aria-labelledby="recordsTitle">
+          <div class="page-heading">
+            <div><div class="eyebrow">ALL TRANSACTIONS</div><h1 id="recordsTitle">帳本明細</h1><p class="page-subtitle">每一筆收支，都能隨時查詢與修改。</p></div>
+            <button class="button button-primary" id="openAddRecords" type="button">＋ 新增記錄</button>
+          </div>
+          <section class="panel filter-panel">
+            <div class="filter-title"><h2>搜尋與篩選</h2><button id="clearFilters" class="text-button" type="button">清除條件</button></div>
+            <div class="filters-grid">
+              <label class="field search-field"><span>關鍵字</span><input id="searchKeyword" type="search" placeholder="搜尋項目或類別…"></label>
+              <label class="field"><span>收支類型</span><select id="filterType"><option value="all">全部收支</option><option value="income">收入</option><option value="expense">支出</option></select></label>
+              <label class="field"><span>類別</span><select id="filterCategory"><option value="all">全部類別</option></select></label>
+              <label class="field"><span>開始日期</span><input id="filterStart" type="date"></label>
+              <label class="field"><span>結束日期</span><input id="filterEnd" type="date"></label>
+            </div>
+            <div class="filter-result"><span id="filterCount">共 0 筆記錄</span><span>依日期由新到舊排列</span></div>
+          </section>
+          <section class="panel table-panel">
+            <div class="table-wrap">
+              <table class="records-table">
+                <thead><tr><th>日期</th><th>項目</th><th>類別</th><th>類型</th><th class="align-right">金額</th><th class="align-right">管理</th></tr></thead>
+                <tbody id="recordsBody"><tr><td colspan="6" class="empty-cell">目前還沒有帳本記錄。</td></tr></tbody>
+              </table>
+            </div>
+            <div id="mobileRecords" class="mobile-record-list"></div>
+          </section>
+        </section>
+
+        <section class="page" id="page-analysis" aria-labelledby="analysisTitle">
+          <div class="page-heading"><div><div class="eyebrow">YOUR FINANCIAL INSIGHTS</div><h1 id="analysisTitle">統計分析</h1><p class="page-subtitle">用簡單的圖表，看懂每個月的金錢流向。</p></div><label class="month-picker-label">分類分析月份<input type="month" id="analysisMonth" class="month-picker"></label></div>
+          <section class="panel chart-panel">
+            <div class="panel-heading"><div><span class="section-kicker">SIX-MONTH OVERVIEW</span><h2>近 6 個月收入與支出</h2></div><div class="chart-legend"><span><i class="legend-dot income-dot"></i>收入</span><span><i class="legend-dot expense-dot"></i>支出</span></div></div>
+            <div id="sixMonthChart" class="bar-chart" role="img" aria-label="近六個月收入與支出長條圖"></div>
+            <p class="chart-note">依所選月份往前回看六個月；金額以新臺幣計。</p>
+          </section>
+          <div class="charts-grid">
+            <section class="panel pie-panel"><div class="panel-heading"><div><span class="section-kicker">INCOME BREAKDOWN</span><h2>收入類別分布</h2></div></div><div id="incomePie" class="pie-content"></div></section>
+            <section class="panel pie-panel"><div class="panel-heading"><div><span class="section-kicker">EXPENSE BREAKDOWN</span><h2>支出類別分布</h2></div></div><div id="expensePie" class="pie-content"></div></section>
+          </div>
+          <section class="panel insight-panel"><div class="panel-heading"><div><span class="section-kicker">MONTHLY NOTE</span><h2>本月財務小結</h2></div><span class="insight-star">✦</span></div><div id="monthlyInsight" class="insight-text">新增收支記錄後，這裡會整理本月收支狀況。</div></section>
+        </section>
+
+        <section class="page" id="page-settings" aria-labelledby="settingsTitle">
+          <div class="page-heading"><div><div class="eyebrow">PERSONAL LEDGER SETTINGS</div><h1 id="settingsTitle">類別與帳本設定</h1><p class="page-subtitle">管理收支類別、設定存款目標，並妥善保管帳本資料。</p></div></div>
+          <section class="panel category-manager">
+            <div class="panel-heading"><div><span class="section-kicker">CATEGORY MANAGEMENT</span><h2>類別標籤管理</h2></div></div>
+            <p class="category-help">可分別新增、修改及刪除收入／支出類別。修改名稱會同步更新既有帳務；刪除已使用的類別時，系統會先詢問是否將舊記錄改歸其他類別。也可替自訂類別設定語音辨識關鍵字。</p>
+            <div class="category-toolbar">
+              <label class="field"><span>管理類型</span><select id="manageCategoryType"><option value="expense">支出類別</option><option value="income">收入類別</option></select></label>
+              <form id="categoryForm" class="category-form"><label class="field"><span>新增類別名稱</span><input id="newCategoryName" type="text" maxlength="30" placeholder="例如：寵物用品" required></label><button class="button button-primary" type="submit">＋ 新增類別</button></form>
+            </div>
+            <div id="categoryManagerList" class="category-manager-list"></div>
+          </section>
+          <div class="settings-grid">
+            <section class="panel setting-card"><div class="setting-icon">✧</div><div class="setting-copy"><span class="section-kicker">SAVINGS GOAL</span><h2>存款目標設定</h2><p>系統會將每月收入扣除支出後的結餘，自動累計為存款金額。</p></div>
+              <form id="goalForm" class="goal-form"><label class="field"><span>目標金額（新臺幣）</span><div class="money-input"><span>NT$</span><input type="number" id="goalInput" min="0" step="1" placeholder="例如 100000" inputmode="decimal"></div></label><button class="button button-primary" type="submit">儲存存款目標</button></form>
+            </section>
+            <section class="panel setting-card"><div class="setting-icon">⇄</div><div class="setting-copy"><span class="section-kicker">DATA BACKUP</span><h2>匯入與匯出</h2><p>建議定期匯出備份。JSON 可完整保存帳本與目標；CSV 方便使用 Excel 開啟。</p></div>
+              <div class="backup-actions"><button class="button button-secondary" id="exportJson" type="button">下載完整備份（JSON）</button><button class="button button-secondary" id="exportCsv" type="button">匯出帳本（CSV）</button><label class="button button-outline file-button" for="importFile">匯入記錄／備份</label><input id="importFile" type="file" accept=".json,.csv,application/json,text/csv" hidden></div>
+              <label class="field import-mode"><span>匯入方式</span><select id="importMode"><option value="merge">合併匯入（保留現有記錄）</option><option value="replace">完整取代（以檔案內容覆蓋）</option></select></label>
+              <p class="small-note">合併匯入會略過相同 ID 的記錄；CSV 匯入僅新增收支資料，不會更改存款目標。</p>
+            </section>
+          </div>
+          <section class="panel privacy-panel"><div class="privacy-icon">⌑</div><div><h2>資料隱私與使用方式</h2><p>帳本資料只保存在目前裝置的瀏覽器，不會上傳到伺服器，也不需要註冊帳號。不同裝置不會自動同步，可透過 JSON 備份檔自行轉移。</p><p>若清除瀏覽器網站資料或更換瀏覽器，可能造成記錄遺失，請定期下載備份。若多人共用同一個裝置與瀏覽器設定檔，資料會共用；建議各自使用不同的瀏覽器使用者設定檔。</p></div></section>
+          <section class="panel install-panel"><div class="install-icon">▣</div><div class="install-copy"><h2>安裝到手機或桌面</h2><p>將拾日帳本加入主畫面，之後可像一般 App 一樣開啟。首次載入後，支援離線瀏覽與記帳。</p><button class="button button-primary" id="installButton" type="button" hidden>安裝拾日帳本</button><p class="small-note" id="installHelp">若未出現安裝按鈕，請使用瀏覽器選單中的「安裝應用程式」或「加入主畫面」。</p></div></section>
+          <div class="danger-zone"><div><strong>清空本機帳本</strong><p>刪除本瀏覽器內的所有記錄與存款目標，此操作無法復原。</p></div><button class="button button-danger" id="clearAll" type="button">清空資料</button></div>
+          <footer class="app-footer">拾日帳本 · v1.2.1 · 免費使用 · 無廣告 · 不需付費 API</footer>
+        </section>
+      </main>
+    </div>
+
+    <nav class="mobile-nav" aria-label="手機導覽">
+      <button class="mobile-nav-item active" data-nav="home" type="button"><span>⌂</span>總覽</button>
+      <button class="mobile-nav-item" data-nav="records" type="button"><span>▤</span>明細</button>
+      <button class="mobile-nav-item" data-nav="analysis" type="button"><span>▥</span>分析</button>
+      <button class="mobile-nav-item" data-nav="settings" type="button"><span>⚙</span>設定</button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="recordModal" aria-hidden="true">
+    <section class="record-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="dialog-heading"><div><span class="section-kicker">NEW TRANSACTION</span><h2 id="modalTitle">新增一筆記錄</h2></div><button class="icon-button" id="closeModal" type="button" aria-label="關閉">×</button></div>
+      <form id="recordForm">
+        <input type="hidden" id="recordId">
+        <div class="type-switch" role="group" aria-label="收支類型"><button class="type-option selected" type="button" data-type="expense">支出</button><button class="type-option" type="button" data-type="income">收入</button></div>
+        <input type="hidden" id="recordType" value="expense">
+        <div class="voice-entry">
+          <div class="voice-actions"><button class="button button-secondary" id="voiceRecord" type="button">🎙 開始語音記帳</button><button class="button button-outline" id="voiceStop" type="button" hidden>停止辨識</button></div>
+          <span id="voiceStatus" class="voice-status">例如：「今天午餐一百二十元」或「昨天薪水收入四萬五千元」。語音由瀏覽器服務辨識；辨識後只填入草稿，請確認再儲存。</span>
+        </div>
+        <div class="form-grid">
+          <label class="field"><span>日期</span><input type="date" id="recordDate" required></label>
+          <label class="field"><span>金額（新臺幣）</span><input type="number" id="recordAmount" min="0.01" step="0.01" placeholder="0" inputmode="decimal" required></label>
+          <label class="field full-field"><span>項目</span><input type="text" id="recordItem" maxlength="60" placeholder="例如：午餐、薪資、交通費" required></label>
+          <label class="field full-field"><span>類別</span><select id="recordCategory" required><option value="">請選擇類別</option></select></label>
+        </div>
+        <div class="dialog-actions"><button class="button button-secondary" id="cancelModal" type="button">取消</button><button class="button button-primary" type="submit">儲存記錄</button></div>
+      </form>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=1.2.1" defer></script>
+</body>
+</html>
