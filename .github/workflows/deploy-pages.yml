@@ -68,6 +68,15 @@ jobs:
           test -f _site/app.js
           test -f _site/service-worker.js
 
+      - name: Validate category drag sorting release
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check _site/app.js
+          grep -q 'category-drag-handle' _site/app.js
+          grep -q 'shiri-ledger-v1.2.2' _site/service-worker.js
+          grep -q 'app.js?v=1.2.2' _site/index.html
+
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v3
         with:
